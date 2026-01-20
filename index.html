@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The ND Grand — Restaurant Chat</title>
+<style>
+:root{
+--bg:#0f1724;
+--card:linear-gradient(135deg,#111827 0%, #0b1220 100%);
+--accent:#ff6b6b;
+--accent2:#ffd166;
+--muted:#9aa4b2;
+--shadow:0 6px 18px rgba(2,6,23,0.6);
+font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;
+}
+html,body{height:100%;margin:0;padding:28px;box-sizing:border-box;color:#e6eef8;background:var(--bg);}
+body{background: radial-gradient(1200px 600px at 10% 10%, rgba(255,107,107,0.06), transparent),
+radial-gradient(1000px 500px at 90% 90%, rgba(255,209,102,0.03), transparent), var(--bg);
+line-height:1.4;-webkit-font-smoothing:antialiased;}
+.topbar{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
+.brand{display:flex;align-items:center;gap:12px;}
+.logo{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#ff9a9a);box-shadow:var(--shadow);}
+.logo span{font-weight:800;font-size:22px;color:#07203a}
+h1{font-size:20px;margin:0}
+.subtitle{font-size:12px;color:var(--muted);}
+.wrap{display:grid;grid-template-columns:1fr 450px;gap:18px;align-items:start;}
+.panel{background:var(--card);border-radius:14px;padding:16px;box-shadow:var(--shadow);min-height:640px;overflow:hidden;display:flex;flex-direction:column;}
+.chat-area{display:grid;grid-template-columns:320px 1fr;gap:14px;flex:1;min-height:420px;}
+.client-box,.server-box{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:10px;padding:12px;height:100%;display:flex;flex-direction:column;gap:10px;overflow:auto;border:1px solid rgba(255,255,255,0.03);}
+.client-box h2,.server-box h2{margin:0;font-size:14px;}
+.messages{display:flex;flex-direction:column;gap:10px;padding:8px;}
+.msg{max-width:82%;padding:10px;border-radius:18px;box-shadow:0 8px 18px rgba(2,6,23,0.45);position:relative;display:inline-block;word-break:break-word;}
+.msg.client{align-self:flex-end;background:linear-gradient(135deg,#0ea5a4,#38bdf8);color:#042027;border-radius:18px 4px 18px 18px;}
+.msg.server{align-self:flex-start;background:linear-gradient(135deg,#111827,#0b1220);color:var(--muted);border:1px solid rgba(255,255,255,0.02);border-radius:4px 18px 18px 18px;}
+.composer{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(255,255,255,0.02);align-items:center;}
+.composer input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit;}
+.btn{background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;padding:10px 14px;border-radius:10px;color:#07203a;font-weight:700;cursor:pointer;}
+.aside{background:var(--card);padding:14px;border-radius:14px;box-shadow:var(--shadow);height:100%;display:flex;flex-direction:column;gap:12px;}
+.menu-list{display:grid;grid-template-columns:1fr;gap:10px;overflow:auto;padding-right:6px;}
+.menu-item{display:flex;gap:10px;padding:10px;border-radius:14px;align-items:center;background:rgba(255,255,255,0.03);transition:all .2s;}
+.menu-item:hover{transform:scale(1.02);box-shadow:0 10px 25px rgba(255,107,107,0.15);}
+.thumb{width:64px;height:64px;border-radius:32px;background:linear-gradient(90deg,#fef3c7,#fbcfe8);display:grid;place-items:center;font-weight:800;color:#222;font-size:28px;}
+.cart{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));padding:12px;border-radius:10px;}
+.cart-list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto;}
+.cart-row{display:flex;justify-content:space-between;gap:8px;align-items:center;}
+.total{font-weight:800;font-size:16px;}
+.wfx-glow{box-shadow:0 12px 34px rgba(255,107,107,0.12);transition:all .28s;}
+.wfx-breath{animation:breath 4s infinite;}
+@keyframes breath{0%{transform:scale(1)}50%{transform:scale(1.005)}100%{transform:scale(1)}}
+.menu-cat{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;}
+.menu-cat button{background:rgba(255,255,255,0.02);border:none;padding:6px 12px;border-radius:12px;color:var(--muted);cursor:pointer;transition:0.3s;}
+.menu-cat button:hover{background:var(--accent);color:#07203a;}
+@media (max-width:980px){.wrap{grid-template-columns:1fr}.chat-area{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="brand">
+<div class="logo"> <span>ND</span> </div>
+<div>
+<h1>The ND Grand — Restaurant Chat</h1>
+<div class="subtitle">Customer‑to‑Kitchen chat • Premium Menu • Orders & Payment</div>
+</div>
+</div>
+</div>
+
+<div class="wrap">
+<div class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+<div><strong>Customer Chat</strong><div style="font-size:12px;color:#9aa4b2">You're chatting with The ND Grand agent 🍽️</div></div>
+</div>
+
+<div class="chat-area">
+<div class="client-box">
+<h2>Customer (You)</h2>
+<div class="messages" id="clientMessages" aria-live="polite"></div>
+<div class="composer" style="margin-top:auto">
+<input id="clientInput" placeholder="Type message... e.g. 'Hi'"/>
+<button id="sendBtn" class="btn">Send ✉️</button>
+</div>
+</div>
+
+<div class="server-box">
+<h2>Restaurant Agent</h2>
+<div class="messages" id="serverMessages"></div>
+<div style="font-size:12px;color:#9aa4b2;margin-top:auto">Server status: <span id="serverStatus">Idle</span></div>
+</div>
+</div>
+</div>
+
+<aside class="aside">
+<div class="menu-cat" id="categoryFilter"></div>
+<div style="flex:1;overflow:auto">
+<div class="menu-list" id="menuList"></div>
+</div>
+<!-- ================= TABLE SELECTION ================= -->
+<div style="margin-top:20px;">
+  <h3 style="margin-bottom:8px;color:#ffd166">Select Table 🍽️</h3>
+  <div id="tableSelection" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+    <!-- Table buttons will be generated dynamically -->
+  </div>
+  <div style="margin-top:6px;color:var(--muted)">
+    Selected Table: <span id="selectedTable">None</span>
+  </div>
+</div>
+
+
+<div class="cart">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong>Cart</strong><div style="font-size:12px;color:#9aa4b2" id="cartCount">0 items</div>
+</div>
+<div class="cart-list" id="cartList"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+<div class="total" id="cartTotal">₹0</div>
+<div style="display:flex;gap:8px">
+<button id="btnPlaceOrder" class="btn">Place Order 🥡</button>
+<button id="btnPay" class="btn">Pay via UPI 💳</button>
+</div>
+</div>
+</div>
+
+<!-- ================= GAMES ================= -->
+<div style="margin-top:20px;">
+<h3 style="margin-bottom:8px;color:#ffd166">Fun Zone 🎮</h3>
+
+<!-- Game 1: Click the Emoji -->
+<div id="clickGame" style="background:rgba(255,255,255,0.02);padding:10px;border-radius:10px;margin-bottom:10px;">
+<strong>Catch the Emoji 🍕🍦🍛!</strong>
+<div id="emojiArea" style="position:relative;height:80px;background:#111827;margin-top:6px;border-radius:10px;"></div>
+<div style="margin-top:4px;color:var(--muted)">Score: <span id="emojiScore">0</span></div>
+</div>
+
+<!-- Game 2: Memory Card Match -->
+<div id="memoryGame" style="background:rgba(255,255,255,0.02);padding:10px;border-radius:10px;margin-bottom:10px;">
+<strong>Memory Match 🧠</strong>
+<div id="memoryBoard" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;"></div>
+<div style="margin-top:4px;color:var(--muted)">Attempts: <span id="memoryAttempts">0</span></div>
+</div>
+
+<!-- Game 3: Tic-Tac-Toe -->
+<div id="ticTacToe" style="background:rgba(255,255,255,0.02);padding:10px;border-radius:10px;margin-bottom:10px;">
+<strong>Tic-Tac-Toe ❌⭕</strong>
+<div id="tttBoard" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;"></div>
+<div style="margin-top:4px;color:var(--muted)" id="tttStatus">Your turn!</div>
+</div>
+</div>
+
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<script>
+// ================= MENU & CART =================
+const MENU=[
+{id:'m1',name:'Margherita Pizza',desc:'Classic cheese & tomato 🍅',price:249,cat:'Pizza',emoji:'🍕'},
+{id:'m2',name:'Pepperoni Feast',desc:'Spicy pepperoni & extra cheese 🌶️',price:349,cat:'Pizza',emoji:'🍕'},
+{id:'m3',name:'Paneer Butter Masala',desc:'Creamy paneer, rich gravy 🧀',price:199,cat:'Main',emoji:'🧀'},
+{id:'m4',name:'Veg Biryani',desc:'Basmati rice with veggies 🌾',price:179,cat:'Rice',emoji:'🍚'},
+{id:'m5', name:'Kadhai Paneer', desc:'Spicy paneer cooked with bell peppers and onions 🌶️', price:259, cat:'Starters', emoji:'🧀'},
+{id:'m6',name:'Garlic Bread',desc:'Crispy garlic butter bread 🥖',price:79,cat:'Sides',emoji:'🥖'},
+{id:'m7',name:'Mango Lassi',desc:'Sweet mango yogurt drink 🥭',price:89,cat:'Beverages',emoji:'🥭'},
+{id:'m8',name:'Chocolate Brownie',desc:'Warm brownie with ice cream 🍫',price:119,cat:'Dessert',emoji:'🍨'},
+{id:'m9',name:'Pasta Alfredo',desc:'Creamy white sauce pasta 🍝',price:219,cat:'Pasta',emoji:'🍝'},
+{id:'m10',name:'Lemon Soda',desc:'Refreshing lemon soda 🥤',price:49,cat:'Beverages',emoji:'🥤'},
+{id:'m11',name:'Chole Bhature',desc:'Spicy chickpeas with fried bread 🍛',price:199,cat:'Main',emoji:'🍛'},
+{id:'m12',name:'Masala Dosa',desc:'Crispy rice crepe with potato filling 🥞',price:149,cat:'Breakfast',emoji:'🥞'},
+{id:'m13',name:'Butter Naan',desc:'Soft Indian flatbread 🫓',price:59,cat:'Sides',emoji:'🫓'},
+{id:'m14',name:'Paneer Tikka',desc:'Grilled spiced paneer cubes 🧀',price:249,cat:'Starters',emoji:'🧀'},
+{id:'m15',name:'Dal Makhani',desc:'Creamy black lentils 🥘',price:179,cat:'Main',emoji:'🥘'},
+{id:'m16',name:'Hyderabadi Biryani',desc:'Fragrant rice with chicken/mutton 🍚',price:299,cat:'Rice',emoji:'🍚'},
+{id:'m17', name:'Tandoori Roti', desc:'Soft Indian flatbread baked in clay oven 🫓', price:49, cat:'Sides', emoji:'🫓'},
+{id:'m18',name:'Gulab Jamun',desc:'Sweet syrupy dessert 🍮',price:99,cat:'Dessert',emoji:'🍮'},
+{id:'m19',name:'Lassi',desc:'Traditional yogurt drink 🥭',price:89,cat:'Beverages',emoji:'🥭'},
+{id:'m20',name:'Pani Puri',desc:'Crispy puris with spicy water 🌶️',price:129,cat:'Snacks',emoji:'🌶️'},
+{id:'m21',name:'Chef Special Thali',desc:'Assorted Indian delicacies 🥘',price:499,cat:'Special',emoji:'🍛'}
+];
+
+let CART=[];
+const Server={online:true,typing:false,name:'The ND Grand Agent',simulateDelay:(min=700,max=1800)=>Math.floor(Math.random()*(max-min+1))+min};
+
+const clientMessages=document.getElementById('clientMessages');
+const serverMessages=document.getElementById('serverMessages');
+const clientInput=document.getElementById('clientInput');
+const sendBtn=document.getElementById('sendBtn');
+const menuList=document.getElementById('menuList');
+const cartList=document.getElementById('cartList');
+const cartCount=document.getElementById('cartCount');
+const cartTotal=document.getElementById('cartTotal');
+const btnPlaceOrder=document.getElementById('btnPlaceOrder');
+const btnPay=document.getElementById('btnPay');
+const categoryFilter=document.getElementById('categoryFilter');
+
+function renderMenu(category=''){
+menuList.innerHTML='';
+let filtered=MENU;
+if(category) filtered=MENU.filter(i=>i.cat===category);
+filtered.forEach(item=>{
+  const el=document.createElement('div');
+  el.className='menu-item wfx-glow';
+  el.innerHTML=`<div class="thumb">${item.emoji}</div>
+  <div style="flex:1"><strong>${item.name}</strong> — ₹${item.price}<br><small>${item.desc}</small></div>
+  <div style="display:flex;gap:6px"><button onclick="addToCart('${item.id}')">Add ➕</button><button onclick="customize('${item.id}')">⚙️ Customize</button></div>`;
+  menuList.appendChild(el);
+});
+}
+
+function renderCategories(){
+let cats=[...new Set(MENU.map(i=>i.cat))];
+categoryFilter.innerHTML='<button onclick="renderMenu()">All</button>';
+cats.forEach(c=>{
+  const btn=document.createElement('button');
+  btn.textContent=c;
+  btn.onclick=()=>renderMenu(c);
+  categoryFilter.appendChild(btn);
+});
+}
+
+function addToCart(id){
+const item=MENU.find(m=>m.id===id);
+if(!item) return;
+const existing=CART.find(c=>c.id===id);
+if(existing) existing.qty+=1; else CART.push({...item,qty:1,spice:'Medium',addon:''});
+renderCart();
+addClientMsg(`Added ${item.name} to cart 🍽️`);
+}
+
+function removeFromCart(id){CART=CART.filter(c=>c.id!==id);renderCart();}
+function renderCart(){
+cartList.innerHTML='';
+CART.forEach(c=>{
+const row=document.createElement('div');
+row.className='cart-row';
+row.innerHTML=`${c.name} x${c.qty} (${c.spice} ${c.addon?'/'+c.addon:''}) — ₹${c.price*c.qty} <button onclick="removeFromCart('${c.id}')">❌</button>`;
+cartList.appendChild(row);
+});
+const total=CART.reduce((sum,i)=>sum+i.price*i.qty,0);
+cartCount.textContent=`${CART.reduce((a,b)=>a+b.qty,0)} items`;
+cartTotal.textContent=`₹${total}`;
+}
+
+// ================= CHAT =================
+function addClientMsg(msg){const div=document.createElement('div');div.className='msg client wfx-breath';div.textContent=msg;clientMessages.appendChild(div);clientMessages.scrollTop=clientMessages.scrollHeight;}
+function addServerMsg(msg){const div=document.createElement('div');div.className='msg server wfx-glow';div.textContent=msg;serverMessages.appendChild(div);serverMessages.scrollTop=serverMessages.scrollHeight;}
+
+sendBtn.addEventListener('click',()=>{const msg=clientInput.value.trim();if(!msg)return;addClientMsg(msg);simulateServer(msg);clientInput.value='';});
+clientInput.addEventListener('keypress',e=>{if(e.key==='Enter')sendBtn.click();});
+
+function simulateServer(msg){
+const lower=msg.toLowerCase();
+if(lower.includes('hi')||lower.includes('hello')) addServerMsg('Hello 👋 Welcome to The ND Grand! 🍽️ May I help you with our menu today?');
+else if(lower.includes('menu')) addServerMsg('Here is our menu! Select items from the right panel 🍕🥘🥗');
+else if(lower.includes('bill')){
+if(CART.length===0)addServerMsg('Your cart is empty!');
+else{
+const list=CART.map(i=>`${i.name} x${i.qty} — ₹${i.price*i.qty}`).join('\n');
+const total=CART.reduce((sum,i)=>sum+i.price*i.qty,0);
+addServerMsg(`🧾 Bill:\n${list}\nTotal: ₹${total}`);
+}
+} else if(lower.includes('cancel')) addServerMsg('Orders can be cancelled within 5 mins ⏳. After that, kitchen prep starts.');
+else addServerMsg('Thanks for your message 😄! Chef recommends Paneer Butter Masala 🧀 or Margherita Pizza 🍕 today.');
+}
+
+function customize(id){
+const item=CART.find(c=>c.id===id)||MENU.find(m=>m.id===id);
+const spice=prompt(`Select spice level for ${item.name} (Mild/Medium/Hot)`,'Medium');
+const addon=prompt(`Add extra topping or notes for ${item.name}?`,'');
+
+if(CART.find(c=>c.id===id)){CART.find(c=>c.id===id).spice=spice;CART.find(c=>c.id===id).addon=addon;}
+else{CART.push({...item,qty:1,spice,addon});}
+renderCart();
+}
+
+btnPlaceOrder.addEventListener('click',()=>{
+if(CART.length===0){alert('Cart empty!');return;}
+const orderId='ND'+Math.floor(Math.random()*8999+1000);
+addServerMsg(`✅ Your order #${orderId} has been placed! Estimated prep: 10-35 mins 🍽️\n📌 Cancellation: Orders can be cancelled within 5 mins.`);
+addServerMsg('🎉 Thank you for choosing The ND Grand! Rate your experience after meal 🍴');
+});
+
+btnPay.addEventListener('click',()=>{
+    if(CART.length===0){alert('Cart empty!');return;}
+    const total=CART.reduce((sum,i)=>sum+i.price*i.qty,0);
+    addServerMsg(`Please pay ₹${total} via UPI 💳. Scan QR:`);
+    const qrDiv=document.createElement('div'); 
+    qrDiv.style.marginTop='10px';
+    const qr=new QRious({
+        element: document.createElement('canvas'),
+        size: 150,
+        value: `upi://pay?pa=guptaabhay37075@oksbi&pn=ND Grand&am=${total}`
+    });
+    qrDiv.appendChild(qr.element);
+    serverMessages.appendChild(qrDiv);
+    serverMessages.scrollTop=serverMessages.scrollHeight;
+});
+
+
+// ================== INIT ==================
+renderCategories();
+renderMenu();
+addServerMsg('Hello 👋 Welcome to The ND Grand! 🍽️\nMay I help you with our menu today?');
+
+// ================== GAME 1: Click the Emoji ==================
+let emojiScore=0;
+const emojiArea=document.getElementById('emojiArea');
+function spawnEmoji(){
+  const emojis=['🍕','🍦','🍛','🍪','🥭','🥤'];
+  const emoji=document.createElement('div');
+  emoji.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+  emoji.style.position='absolute';
+  emoji.style.fontSize='24px';
+  emoji.style.cursor='pointer';
+  emoji.style.left=Math.random()*250+'px';
+  emoji.style.top=Math.random()*50+'px';
+  emoji.onclick=()=>{emojiScore++;document.getElementById('emojiScore').textContent=emojiScore;emoji.remove();}
+  emojiArea.appendChild(emoji);
+  setTimeout(()=>emoji.remove(),3000);
+}
+setInterval(spawnEmoji,800);
+
+// ================== GAME 2: Memory Match ==================
+const memoryEmojis=['🍕','🍦','🍛','🍪','🥭','🥤','🍝','🧁'];
+let memoryCards=[...memoryEmojis,...memoryEmojis];
+memoryCards=memoryCards.sort(()=>Math.random()-0.5);
+let memoryBoard=document.getElementById('memoryBoard');
+let firstCard=null, secondCard=null, attempts=0;
+memoryCards.forEach((emoji,index)=>{
+  const card=document.createElement('div');
+  card.style.background='#222';
+  card.style.height='50px';
+  card.style.display='grid';
+  card.style.placeItems='center';
+  card.style.fontSize='24px';
+  card.style.cursor='pointer';
+  card.dataset.emoji=emoji;
+  card.dataset.flipped='false';
+  card.onclick=function(){
+    if(this.dataset.flipped==='true') return;
+    this.textContent=this.dataset.emoji;
+    if(!firstCard) firstCard=this;
+    else{
+      secondCard=this;
+      attempts++;
+      document.getElementById('memoryAttempts').textContent=attempts;
+      if(firstCard.dataset.emoji===secondCard.dataset.emoji){
+        firstCard.style.background='#6ee7b7';
+        secondCard.style.background='#6ee7b7';
+        firstCard=null; secondCard=null;
+      } else {
+        setTimeout(()=>{firstCard.textContent=''; secondCard.textContent=''; firstCard=null; secondCard=null;},800);
+      }
+    }
+    this.dataset.flipped='true';
+  };
+  memoryBoard.appendChild(card);
+});
+
+// ================== GAME 3: Tic-Tac-Toe ==================
+const tttBoard=document.getElementById('tttBoard');
+let tttState=['','','','','','','','',''];
+let tttTurn='X';
+function renderTTT(){
+  tttBoard.innerHTML='';
+  tttState.forEach((cell,index)=>{
+    const div=document.createElement('div');
+    div.textContent=cell;
+    div.style.height='50px';
+    div.style.display='grid';
+    div.style.placeItems='center';
+    div.style.background='#222';
+    div.style.fontSize='24px';
+    div.style.cursor=cell?'default':'pointer';
+    div.onclick=()=>{
+      if(cell) return;
+      tttState[index]=tttTurn;
+      tttTurn=tttTurn==='X'?'O':'X';
+      checkTTT();
+      renderTTT();
+    };
+    tttBoard.appendChild(div);
+  });
+}
+function checkTTT(){
+  const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let winner=null;
+  wins.forEach(combo=>{
+    const [a,b,c]=combo;
+    if(tttState[a] && tttState[a]===tttState[b] && tttState[a]===tttState[c]) winner=tttState[a];
+  });
+  if(winner) document.getElementById('tttStatus').textContent=`Winner: ${winner}! 🎉`;
+  else if(!tttState.includes('')) document.getElementById('tttStatus').textContent='Draw! 🤝';
+  else document.getElementById('tttStatus').textContent=`Your turn: ${tttTurn}`;
+}
+renderTTT();
+// ================== TABLE SELECTION ==================
+const tableSelection=document.getElementById('tableSelection');
+const selectedTableDisplay=document.getElementById('selectedTable');
+let selectedTable=null;
+
+// Create 40 table buttons
+for(let i=1;i<=40;i++){
+  const btn=document.createElement('button');
+  btn.textContent=i;
+  btn.style.padding='6px 0';
+  btn.style.borderRadius='6px';
+  btn.style.background='rgba(255,255,255,0.02)';
+  btn.style.color='var(--muted)';
+  btn.style.border='none';
+  btn.style.cursor='pointer';
+  btn.onclick=()=>{
+    selectedTable=i;
+    selectedTableDisplay.textContent=`Table ${i}`;
+    // highlight selected
+    Array.from(tableSelection.children).forEach(b=>b.style.background='rgba(255,255,255,0.02)');
+    btn.style.background='var(--accent)';
+  };
+  tableSelection.appendChild(btn);
+}
+
+
+</script>
+</body>
+</html>
